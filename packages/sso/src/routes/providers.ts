@@ -17,6 +17,7 @@ import {
 	mapDiscoveryErrorToAPIError,
 	validateOIDCEndpointUrls,
 } from "../oidc";
+import { readOIDCConfig, serializeOIDCConfig } from "../oidc/client-secret";
 import { computeSSOProviderReference } from "../provider-reference";
 import {
 	getSAMLPostAssertionConsumerServiceUrls,
@@ -974,10 +975,20 @@ export const updateSSOProvider = (options: SSOOptions) => {
 							throw error;
 						}
 
-						const currentOidcConfig = parseAndValidateConfig<OIDCConfig>(
+						const currentOidcConfig = await readOIDCConfig(
+							ctx.context,
+							options,
 							existingProvider.oidcConfig,
-							"OIDC",
+							// A replaced secret is not decrypted, so a provider whose old
+							// secret is unreadable can still be given a new one.
+							{ decryptSecret: body.oidcConfig.clientSecret === undefined },
 						);
+						if (!currentOidcConfig) {
+							throw new APIError("BAD_REQUEST", {
+								message:
+									"Cannot update OIDC config for a provider that doesn't have OIDC configured",
+							});
+						}
 
 						const updatedOidcConfig = mergeOIDCConfig(
 							currentOidcConfig,
@@ -1022,7 +1033,11 @@ export const updateSSOProvider = (options: SSOOptions) => {
 							providerIdentityBoundaryChanged = true;
 						}
 
-						updateData.oidcConfig = JSON.stringify(updatedOidcConfig);
+						updateData.oidcConfig = await serializeOIDCConfig(
+							ctx.context,
+							options,
+							updatedOidcConfig,
+						);
 					}
 
 					await guardSSOProviderMutation(
