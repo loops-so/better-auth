@@ -11,6 +11,7 @@ import {
 	deleteSSOProvider,
 	getSSOProvider,
 	listSSOProviders,
+	migrateSSOClientSecrets,
 	updateSSOProvider,
 } from "./routes/providers";
 import {
@@ -145,6 +146,7 @@ type SSOEndpoints<O extends SSOOptions> = {
 	getSSOProvider: ReturnType<typeof getSSOProvider>;
 	updateSSOProvider: ReturnType<typeof updateSSOProvider>;
 	deleteSSOProvider: ReturnType<typeof deleteSSOProvider>;
+	migrateSSOClientSecrets: ReturnType<typeof migrateSSOClientSecrets>;
 };
 
 export type SSOPlugin<O extends SSOOptions> = {
@@ -357,6 +359,7 @@ export function sso<O extends SSOOptions>(
 		getSSOProvider: getSSOProvider(optionsWithStore),
 		updateSSOProvider: updateSSOProvider(optionsWithStore),
 		deleteSSOProvider: deleteSSOProvider(optionsWithStore),
+		migrateSSOClientSecrets: migrateSSOClientSecrets(optionsWithStore),
 	};
 
 	if (options?.domainVerification?.enabled) {
