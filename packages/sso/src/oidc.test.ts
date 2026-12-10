@@ -1491,7 +1491,7 @@ describe("SSO shared redirectURI", async () => {
 });
 
 describe("SSO sign-in domain lookup normalization", () => {
-	it("matches a lowercase stored domain past defaultFindManyLimit when signing in with mixed-case email or padded domain", async () => {
+	it("matches a lowercase stored domain past defaultFindManyLimit when signing in with mixed-case email or padded domain while keeping mixed-case stored domains working", async () => {
 		const { auth, client, signInWithTestUser } = await getTestInstance(
 			{
 				trustedOrigins: ["https://idp.example.com"],
@@ -1533,9 +1533,16 @@ describe("SSO sign-in domain lookup normalization", () => {
 			oidcConfig: makeOidcConfig("acme-idp"),
 			fetchOptions: { headers, throw: true },
 		});
+		await client.sso.register({
+			providerId: "mixed-idp",
+			issuer: "https://idp.example.com/mixed-idp",
+			domain: "MixedCase.Example.com",
+			oidcConfig: makeOidcConfig("mixed-idp"),
+			fetchOptions: { headers, throw: true },
+		});
 
 		// Confirm the fallback scan page contains only the first provider so the
-		// target provider is reachable only through the exact findOne lookup.
+		// target providers are reachable only through the exact findOne lookup.
 		const context = await auth.$context;
 		const firstPage = await context.adapter.findMany<{ providerId: string }>({
 			model: "ssoProvider",
@@ -1565,6 +1572,17 @@ describe("SSO sign-in domain lookup normalization", () => {
 		const domainAuthUrl = new URL(domainRes.url);
 		expect(`${domainAuthUrl.origin}${domainAuthUrl.pathname}`).toBe(
 			"https://idp.example.com/acme-idp/authorize",
+		);
+
+		const mixedStoredRes = await client.signIn.sso({
+			email: "bob@MixedCase.Example.com",
+			callbackURL: "/dashboard",
+			fetchOptions: { throw: true },
+		});
+		expect(mixedStoredRes.redirect).toBe(true);
+		const mixedStoredAuthUrl = new URL(mixedStoredRes.url);
+		expect(`${mixedStoredAuthUrl.origin}${mixedStoredAuthUrl.pathname}`).toBe(
+			"https://idp.example.com/mixed-idp/authorize",
 		);
 	});
 });
