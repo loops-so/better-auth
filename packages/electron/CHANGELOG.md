@@ -1,5 +1,11 @@
 # @better-auth/electron
 
+## 1.7.31
+
+### Patch Changes
+
+- [`c8b851e`](https://github.com/better-auth/better-auth/commit/c8b851e2f86c18d8ad49f37742daf9ce37cc7690) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - Passkey challenges, Electron sign-in transfers, and OAuth provider consent requests signed before a `secrets` rotation are now accepted while the earlier secret stays configured.
+
 ## 1.7.30
 
 ## 1.7.29

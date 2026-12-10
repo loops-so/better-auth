@@ -1,5 +1,35 @@
 # @better-auth/sso
 
+## 1.7.31
+
+### Patch Changes
+
+- [#13200](https://github.com/better-auth/better-auth/pull/13200) [`62671c1`](https://github.com/better-auth/better-auth/commit/62671c175d6e6a39e2ca2e5c5cb25a0175bc7f2d) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - Require an exact, statically configured origin for SSO private-network access. Wildcards and dynamic trusted origins still work for callback checks.
+
+- [#13192](https://github.com/better-auth/better-auth/pull/13192) [`f525db2`](https://github.com/better-auth/better-auth/commit/f525db212f10276f2543cc4cdfbbf193f2e3f907) Thanks [@bytaesu](https://github.com/bytaesu)! - `private_key_jwt` client assertions can now be signed with ML-DSA-44, ML-DSA-65, and ML-DSA-87, from a JWK or a PKCS#8 key, including through an SSO provider's `privateKeyAlgorithm`.
+
+- [#13233](https://github.com/better-auth/better-auth/pull/13233) [`83664ff`](https://github.com/better-auth/better-auth/commit/83664ff62c7a35abc4f0f4c6eb6beae77d9bcb03) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - SAML sign-in now rejects an assertion once its bearer `SubjectConfirmationData` `NotOnOrAfter` has passed, and keeps each used assertion ID for as long as the assertion could be accepted: until that `NotOnOrAfter`, or the `Conditions` `NotOnOrAfter` when that is earlier, plus `clockSkew`. Before, that `NotOnOrAfter` was never checked, and when the assertion's `Conditions` had no `NotOnOrAfter`, the used-assertion record expired after 15 minutes. With IdP-initiated sign-in allowed, the same assertion could then be accepted again.
+
+  The SAML Web Browser SSO profile requires `NotOnOrAfter` on bearer `SubjectConfirmationData`, so a response without it now fails with `invalid_saml_response` and `SAML bearer SubjectConfirmationData is missing NotOnOrAfter`. If an IdP omits it, configure the IdP to send it.
+
+- [#13262](https://github.com/better-auth/better-auth/pull/13262) [`3ef7a4c`](https://github.com/better-auth/better-auth/commit/3ef7a4c5be2ea9a48afb1e684b2abd7e8d0dac79) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - SAML `saml.algorithms` policy now validates XML signature and digest algorithms on HTTP-POST responses, including decrypted assertions.
+
+  Previously, `onDeprecated`, `allowedSignatureAlgorithms`, and `allowedDigestAlgorithms` did not enforce policy on XML signatures and digests in POST responses because samlify's POST flow does not set `sigAlg`. The default `onDeprecated: "warn"` still accepts RSA-SHA1 and SHA-1 with a warning, so existing deployments only see rejections when they opt into `onDeprecated: "reject"` or explicit allowlists. RSA-PSS with SHA-256 (`SignatureAlgorithm.RSA_SHA256_MGF1`) is now included in the accepted signature algorithms.
+
+- [#13259](https://github.com/better-auth/better-auth/pull/13259) [`19a7d53`](https://github.com/better-auth/better-auth/commit/19a7d538c0661f4a8b3b98bb2e89f4f263499aef) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - SAML sign-in now rejects assertions whose `ID` attribute is missing or empty with `invalid_saml_response` instead of logging a warning and skipping replay protection. Per SAML 2.0 Core §2.3.3, every assertion must carry an `ID` so it can be recorded against replays.
+
+- [#13259](https://github.com/better-auth/better-auth/pull/13259) [`19a7d53`](https://github.com/better-auth/better-auth/commit/19a7d538c0661f4a8b3b98bb2e89f4f263499aef) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - SAML sign-in now reads `InResponseTo` from the verified bearer `SubjectConfirmationData` on the signed assertion before falling back to the outer `Response` attribute. Stripping or altering `InResponseTo` on an unsigned outer `Response` can no longer retarget a response to another pending request or bypass `InResponseTo` validation when `allowIdpInitiated` is enabled.
+
+- [#13259](https://github.com/better-auth/better-auth/pull/13259) [`19a7d53`](https://github.com/better-auth/better-auth/commit/19a7d538c0661f4a8b3b98bb2e89f4f263499aef) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - SAML sign-in now rejects assertions that contain more than one `Conditions` element with `invalid_saml_response`. Previously, multiple `Conditions` elements caused timestamp window validation to be skipped because the extracted conditions were returned as an array.
+
+- [#13259](https://github.com/better-auth/better-auth/pull/13259) [`19a7d53`](https://github.com/better-auth/better-auth/commit/19a7d538c0661f4a8b3b98bb2e89f4f263499aef) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - SAML sign-in and Single Logout keep working on samlify 2.15, which fresh installs already resolve, and the minimum samlify version is now 2.15.1. `samlConfig.audience` aliases, custom SP metadata, Single Logout, and RSA-1.5 or 3DES encrypted assertions behave as before. `saml.algorithms` still decides which encryption algorithms are accepted, and with `onDeprecated: "reject"` a deprecated algorithm is now rejected before the SP private key is used. `saml.clockSkew` now also applies to Single Logout messages.
+
+  An assertion outside its validity window now redirects with `error=invalid_saml_response` and `SAML assertion subject confirmation or validity window is invalid`, instead of `saml_error`.
+
+- [#13239](https://github.com/better-auth/better-auth/pull/13239) [`7c42925`](https://github.com/better-auth/better-auth/commit/7c42925f8f29f7e442e98b01137e93d4977b0bee) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - `resolvePrivateKey` can now return `clientAssertion` to sign the `private_key_jwt` client assertion yourself, for identity providers that need header parameters Better Auth does not set, such as an `x5t#S256` certificate thumbprint. Returning `clientAssertion` together with `privateKeyJwk` or `privateKeyPem` fails sign-in with `invalid_provider`.
+
+- [#13232](https://github.com/better-auth/better-auth/pull/13232) [`8881115`](https://github.com/better-auth/better-auth/commit/8881115710be4f6a29ba6fb0857abde0391a2dc0) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - OIDC sign-ins now reuse the identity provider's signing keys instead of fetching them on every callback. Once the keys are fetched, a slow key endpoint no longer fails valid sign-ins with `token_not_verified`. After a key rotation, a withdrawn key keeps verifying for up to 10 minutes, and tokens signed with a new key can fail for up to 30 seconds.
+
 ## 1.7.30
 
 ## 1.7.29

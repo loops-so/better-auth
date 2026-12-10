@@ -1,5 +1,12 @@
 # @better-auth/mcp
 
+## 1.7.31
+
+### Patch Changes
+
+- Updated dependencies [[`b4d177e`](https://github.com/better-auth/better-auth/commit/b4d177e06246ad8b41e18eb669ed540b7af4a8ef), [`93ff299`](https://github.com/better-auth/better-auth/commit/93ff299ecc875a26c93abe517d559ebbfaf77918), [`fcbd28b`](https://github.com/better-auth/better-auth/commit/fcbd28ba76233f5762f4bd2b4ad4710053ce1df3), [`baa601a`](https://github.com/better-auth/better-auth/commit/baa601a8f5d1ee1f0834b8acd40d57e150da266e), [`5d51fae`](https://github.com/better-auth/better-auth/commit/5d51fae2194e648afabfdb9c75fed3db5335613f), [`d625df3`](https://github.com/better-auth/better-auth/commit/d625df34eab01519eeeae17bb14b28f74084bcb3), [`08ca6cd`](https://github.com/better-auth/better-auth/commit/08ca6cd6f3560db1d10f791b1517b19d44630d58), [`dc7e2c3`](https://github.com/better-auth/better-auth/commit/dc7e2c3a6e303e1006bef66edd7058968c114b3b), [`c8b851e`](https://github.com/better-auth/better-auth/commit/c8b851e2f86c18d8ad49f37742daf9ce37cc7690), [`5d51fae`](https://github.com/better-auth/better-auth/commit/5d51fae2194e648afabfdb9c75fed3db5335613f), [`1039e13`](https://github.com/better-auth/better-auth/commit/1039e134a4c76b7a9d3c39f67a0cefb935b109f6), [`a2b1116`](https://github.com/better-auth/better-auth/commit/a2b1116951a49ecca757a5951495836afe0455b6), [`c8b851e`](https://github.com/better-auth/better-auth/commit/c8b851e2f86c18d8ad49f37742daf9ce37cc7690), [`d503c9f`](https://github.com/better-auth/better-auth/commit/d503c9fd928dd4c079f62134ca3acf477a79cf7d)]:
+  - @better-auth/oauth-provider@1.7.31
+
 ## 1.7.30
 
 ### Patch Changes

@@ -1,5 +1,45 @@
 # @better-auth/oauth-provider
 
+## 1.7.31
+
+### Patch Changes
+
+- [#13146](https://github.com/better-auth/better-auth/pull/13146) [`b4d177e`](https://github.com/better-auth/better-auth/commit/b4d177e06246ad8b41e18eb669ed540b7af4a8ef) Thanks [@bytaesu](https://github.com/bytaesu)! - A client's JWK Set can now hold keys the provider cannot use, such as ML-DSA keys next to RSA keys. The provider skips them instead of rejecting the client's registration, metadata document, or `private_key_jwt` assertions. A set with no usable key, or with any private key material, is still rejected.
+
+- [#13240](https://github.com/better-auth/better-auth/pull/13240) [`93ff299`](https://github.com/better-auth/better-auth/commit/93ff299ecc875a26c93abe517d559ebbfaf77918) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - The JWT plugin can now sign with the fully specified `Ed25519` algorithm from RFC 9864 when `jwks.keyPairConfig.alg` is `"Ed25519"`, and OAuth provider resources accept it as `signingAlgorithm`. Tokens and the JWKS carry `alg: "Ed25519"`, and ID tokens signed with it carry an `at_hash` computed with SHA-512. `EdDSA` stays the default.
+
+  Custom key stores can omit the stored algorithm for a key whose public JWK has `alg: "Ed25519"`. The plugin reads it from the public key. Ed25519 keys without a stored algorithm or a public JWK `alg` still sign as `EdDSA`.
+
+- [#13098](https://github.com/better-auth/better-auth/pull/13098) [`fcbd28b`](https://github.com/better-auth/better-auth/commit/fcbd28ba76233f5762f4bd2b4ad4710053ce1df3) Thanks [@bytaesu](https://github.com/bytaesu)! - The JWT plugin can now sign with ML-DSA-44, ML-DSA-65, ML-DSA-87, and ES384, and OAuth provider resources accept them as `signingAlgorithm`. The JWKS publishes ML-DSA keys as `AKP` keys (RFC 9964), which some JWKS libraries reject along with the rest of the key set.
+
+  ID tokens signed with an ML-DSA key carry an `at_hash` computed with SHAKE256, as the OpenID Connect Token Hash Algorithms draft specifies. The `at_hash` for every other algorithm is unchanged.
+
+  Custom key stores can omit the stored algorithm for P-384 and ML-DSA keys. The plugin reads it from the public key.
+
+- [#13253](https://github.com/better-auth/better-auth/pull/13253) [`baa601a`](https://github.com/better-auth/better-auth/commit/baa601a8f5d1ee1f0834b8acd40d57e150da266e) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - DPoP proofs, `private_key_jwt` client assertions, and client JWK registration now accept the fully specified `Ed25519` JWS algorithm (RFC 9864) by default alongside `EdDSA`. A configured allowlist that omits `Ed25519` still rejects it, and a registered client JWK that declares `EdDSA` does not verify an `Ed25519` assertion. Discovery metadata advertises `Ed25519`, and client assertions Better Auth signs accept it; they still default to `RS256`.
+
+- [#13226](https://github.com/better-auth/better-auth/pull/13226) [`5d51fae`](https://github.com/better-auth/better-auth/commit/5d51fae2194e648afabfdb9c75fed3db5335613f) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - The OAuth provider now accepts hashed client secrets with `disableJwtPlugin: true` when `scopes` does not include `openid`. Before, it refused to start with that combination, even though such a server never signs ID tokens with the client secret.
+
+  In this mode, requests for `openid` are rejected with `invalid_scope` (at authorization, code exchange, refresh, and device authorization), `openid` is left out of default scopes, and the end-session endpoint treats an `id_token_hint` as invalid. Configurations that include `openid`, including the default scopes, still require encrypted storage without the JWT plugin.
+
+- [#13166](https://github.com/better-auth/better-auth/pull/13166) [`d625df3`](https://github.com/better-auth/better-auth/commit/d625df34eab01519eeeae17bb14b28f74084bcb3) Thanks [@bytaesu](https://github.com/bytaesu)! - Add `assertionSigningAlgorithms` to choose the algorithms accepted on `private_key_jwt` client assertions. Discovery lists the configured algorithms, and the default list is unchanged. Registering or rotating a `private_key_jwt` key set fails when no key uses an accepted algorithm, and startup rejects a repeated or unsupported algorithm.
+
+- [#13221](https://github.com/better-auth/better-auth/pull/13221) [`08ca6cd`](https://github.com/better-auth/better-auth/commit/08ca6cd6f3560db1d10f791b1517b19d44630d58) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - Scope the OAuth resource cache per provider instance with an invalidation generation counter so concurrent reads cannot write stale rows back after updates or deletes, and deduplicate scopes and resources in linear time across authorize and consent flows.
+
+- [#13135](https://github.com/better-auth/better-auth/pull/13135) [`dc7e2c3`](https://github.com/better-auth/better-auth/commit/dc7e2c3a6e303e1006bef66edd7058968c114b3b) Thanks [@bytaesu](https://github.com/bytaesu)! - Discovery metadata now lists `none` in `revocation_endpoint_auth_methods_supported` whenever the token endpoint list includes it. `/oauth2/revoke` already accepted public clients sending only their `client_id`, but clients that follow RFC 8414 read the old list and concluded they could not revoke their own tokens.
+
+- [`c8b851e`](https://github.com/better-auth/better-auth/commit/c8b851e2f86c18d8ad49f37742daf9ce37cc7690) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - `verifyOAuthQueryParams` now also accepts the `secretConfig` from `auth.$context`, so a custom consent page can verify a query signed before a `secrets` rotation; passing a secret string keeps working.
+
+- [#13226](https://github.com/better-auth/better-auth/pull/13226) [`5d51fae`](https://github.com/better-auth/better-auth/commit/5d51fae2194e648afabfdb9c75fed3db5335613f) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - The OAuth provider now signs ID tokens and verifies end-session `id_token_hint` values when `disableJwtPlugin` is true and `storeClientSecret` is passed as `undefined`. Before, client authentication used the encrypted default, but ID token signing failed with a server error and every `id_token_hint` was treated as invalid.
+
+- [#13288](https://github.com/better-auth/better-auth/pull/13288) [`1039e13`](https://github.com/better-auth/better-auth/commit/1039e134a4c76b7a9d3c39f67a0cefb935b109f6) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - Back-channel logout now revokes every OAuth access token and eligible refresh token of the ended session and notifies every matching client, rather than stopping at the default 100-row `findMany` limit. Token revocation updates are sent in bounded batches, logout-token delivery concurrency is bounded, and planning fails closed before deleting the session if an adapter fails to make pagination progress.
+
+- [#13222](https://github.com/better-auth/better-auth/pull/13222) [`a2b1116`](https://github.com/better-auth/better-auth/commit/a2b1116951a49ecca757a5951495836afe0455b6) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - Resolve `backchannel_logout_uri` hostnames before delivery and skip clients whose addresses are non-public or fail lookup, while still revoking session tokens.
+
+- [`c8b851e`](https://github.com/better-auth/better-auth/commit/c8b851e2f86c18d8ad49f37742daf9ce37cc7690) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - Passkey challenges, Electron sign-in transfers, and OAuth provider consent requests signed before a `secrets` rotation are now accepted while the earlier secret stays configured.
+
+- [#13215](https://github.com/better-auth/better-auth/pull/13215) [`d503c9f`](https://github.com/better-auth/better-auth/commit/d503c9fd928dd4c079f62134ca3acf477a79cf7d) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - Rotating `secrets` no longer signs users out. The session cookie, the "don't remember me" marker, and the cookie cache are now accepted when any configured secret signed them, and Better Auth re-signs them with the current secret the next time it reads the session. Signing out, including multi-session sign-out and OAuth provider logout, also revokes sessions whose cookies an earlier secret signed. Plugins can read signed cookies the same way with `getSignedCookie` from `better-auth/cookies`.
+
 ## 1.7.30
 
 ### Patch Changes

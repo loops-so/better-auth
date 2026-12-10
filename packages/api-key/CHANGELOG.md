@@ -1,5 +1,13 @@
 # @better-auth/api-key
 
+## 1.7.31
+
+### Patch Changes
+
+- [#13289](https://github.com/better-auth/better-auth/pull/13289) [`956eb2f`](https://github.com/better-auth/better-auth/commit/956eb2f140efe537c57ed045168960d3ae0c3605) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - The API key session hook no longer overwrites request `body`, `query`, or `headers` transformed by earlier `hooks.before` middleware.
+
+- [#13199](https://github.com/better-auth/better-auth/pull/13199) [`60d9eeb`](https://github.com/better-auth/better-auth/commit/60d9eeb87382c03134c9011405a4f479e604c943) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - Creating, updating, and deleting API keys now require a session read from the database or secondary storage, even when a hook read the session from the cookie cache first. A revoked session, or a session built from another API key, gets a 401.
+
 ## 1.7.30
 
 ## 1.7.29

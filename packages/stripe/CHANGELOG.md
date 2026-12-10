@@ -1,5 +1,11 @@
 # @better-auth/stripe
 
+## 1.7.31
+
+### Patch Changes
+
+- [#13279](https://github.com/better-auth/better-auth/pull/13279) [`933f4c1`](https://github.com/better-auth/better-auth/commit/933f4c161adbc898611c76313654e9e9b9fc4979) Thanks [@gustavovalverde](https://github.com/gustavovalverde)! - `customer.subscription.updated` webhooks now find and update a customer's active or trialing subscription even when the customer has more historical subscription records than `advanced.database.defaultFindManyLimit` (100 by default).
+
 ## 1.7.30
 
 ## 1.7.29
