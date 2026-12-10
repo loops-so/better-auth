@@ -1986,6 +1986,7 @@ async function resolveOIDCProvider(
 		oidcConfig:
 			(await readOIDCConfig(ctx.context, options, res.oidcConfig, {
 				decryptSecret,
+				providerId,
 			})) || undefined,
 	} as unknown as SSOProvider<SSOOptions>;
 }
