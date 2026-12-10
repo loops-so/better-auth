@@ -1879,6 +1879,7 @@ async function handleOIDCCallback(
 		return redirectOIDCError(linked.error);
 	}
 	const { session, user } = linked.data!;
+	const hookProvider = withoutProtectedClientSecret(provider, options);
 
 	if (
 		options?.provisionUser &&
@@ -1888,7 +1889,7 @@ async function handleOIDCCallback(
 			user,
 			userInfo,
 			token: tokenResponse,
-			provider,
+			provider: hookProvider,
 		});
 	}
 
@@ -1902,7 +1903,7 @@ async function handleOIDCCallback(
 			emailVerified: Boolean(userInfo.emailVerified),
 			rawAttributes: userInfo,
 		},
-		provider,
+		provider: hookProvider,
 		token: tokenResponse,
 		provisioningOptions: options?.organizationProvisioning,
 	});
@@ -2674,3 +2675,17 @@ export const initiateSLO = (options?: SSOOptions) => {
 		},
 	);
 };
+
+/**
+ * Leaves the decrypted client secret out of the provider passed to hooks when
+ * `storeClientSecret` protects it, so hooks cannot log or forward it.
+ */
+function withoutProtectedClientSecret(
+	provider: SSOProvider<SSOOptions>,
+	options: SSOOptions | undefined,
+): SSOProvider<SSOOptions> {
+	if ((options?.storeClientSecret ?? "plain") === "plain") return provider;
+	if (!provider.oidcConfig) return provider;
+	const { clientSecret: _clientSecret, ...oidcConfig } = provider.oidcConfig;
+	return { ...provider, oidcConfig };
+}
