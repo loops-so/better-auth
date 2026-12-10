@@ -1079,6 +1079,9 @@ export const signInSSO = (options?: SSOOptions) => {
 					message: "providerId, orgId or domain is required",
 				});
 			}
+			const isUsable = (candidate: SSOProvider<SSOOptions>) =>
+				!options?.domainVerification?.enabled ||
+				Boolean("domainVerified" in candidate && candidate.domainVerified);
 			// Try to find provider in database
 			if (!provider) {
 				const parseProvider = (res: SSOProvider<SSOOptions> | null) => {
@@ -1121,26 +1124,34 @@ export const signInSSO = (options?: SSOOptions) => {
 						where: [{ field: "domain", value: domain }],
 					});
 					const lowerDomain = domain.toLowerCase();
-					if (!exactMatch && lowerDomain !== domain) {
-						exactMatch = await ctx.context.adapter.findOne<
+					if (!(exactMatch && isUsable(exactMatch)) && lowerDomain !== domain) {
+						const lowerExactMatch = await ctx.context.adapter.findOne<
 							SSOProvider<SSOOptions>
 						>({
 							model: "ssoProvider",
 							where: [{ field: "domain", value: lowerDomain }],
 						});
+						if (lowerExactMatch && (isUsable(lowerExactMatch) || !exactMatch)) {
+							exactMatch = lowerExactMatch;
+						}
 					}
-					provider = parseProvider(exactMatch);
-					// If not found, search all providers for comma-separated domain match
-					if (!provider) {
+					if (exactMatch && isUsable(exactMatch)) {
+						provider = parseProvider(exactMatch);
+					} else {
+						// Search all providers for a comma-separated or parent domain
+						// match. An unverified match only reports why sign-in failed, so
+						// it must not hide a verified provider on this page.
 						const allProviders = await ctx.context.adapter.findMany<
 							SSOProvider<SSOOptions>
 						>({
 							model: "ssoProvider",
 						});
-						const matchingProvider = allProviders.find((p) =>
+						const matches = allProviders.filter((p) =>
 							domainMatches(domain, p.domain),
 						);
-						provider = parseProvider(matchingProvider ?? null);
+						provider = parseProvider(
+							matches.find(isUsable) ?? exactMatch ?? matches[0] ?? null,
+						);
 					}
 				}
 			}
@@ -1164,10 +1175,7 @@ export const signInSSO = (options?: SSOOptions) => {
 				}
 			}
 
-			if (
-				options?.domainVerification?.enabled &&
-				!("domainVerified" in provider && provider.domainVerified)
-			) {
+			if (!isUsable(provider)) {
 				throw new APIError("UNAUTHORIZED", {
 					message: "Provider domain has not been verified",
 				});
