@@ -1025,7 +1025,9 @@ export const signInSSO = (options?: SSOOptions) => {
 					message: "email, organizationSlug, domain or providerId is required",
 				});
 			}
-			domain = body.domain || email?.split("@")[1];
+			domain = (
+				body.domain?.trim() || email?.split("@")[1]?.trim()
+			)?.toLowerCase();
 			let orgId = "";
 			if (organizationSlug) {
 				orgId = await ctx.context.adapter
